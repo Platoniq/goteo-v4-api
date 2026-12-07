@@ -5,6 +5,7 @@ RUN apk --no-cache add \
     git \
     linux-headers \
     icu-dev \
+    icu-data-full \
     zip \
     libzip-dev \
     unzip \

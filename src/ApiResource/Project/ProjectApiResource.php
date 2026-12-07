@@ -14,6 +14,7 @@ use App\ApiResource\ThemeApiResource;
 use App\ApiResource\TimestampedCreationApiResource;
 use App\ApiResource\TimestampedUpdationApiResource;
 use App\ApiResource\User\UserApiResource;
+use App\Controller\ProjectGrantResolutionController;
 use App\Dto\ProjectCreationDto;
 use App\Dto\ProjectUpdationDto;
 use App\Entity\Project\Project;
@@ -77,6 +78,30 @@ use Symfony\Component\Validator\Constraints as Assert;
             description: 'Project identifier or slug',
         ),
     ]
+)]
+#[API\Get(
+    uriTemplate: '/projects/{id}/grant_resolution',
+    controller: ProjectGrantResolutionController::class,
+    // PROJECT_EDIT denies owners once the campaign is over, which is exactly when this is needed
+    security: 'is_granted("ROLE_ADMIN") or (user and object.owner.id == user.getId())',
+    // json formats too, so errors can be negotiated by API clients
+    outputFormats: ['pdf' => ['application/pdf'], 'jsonld' => ['application/ld+json'], 'json' => ['application/json']],
+    cacheHeaders: ['public' => false, 'max_age' => 0],
+    openapi: new \ApiPlatform\OpenApi\Model\Operation(
+        summary: 'Get grant resolution',
+        description: 'Returns a PDF with the definitive resolution granting economic aid to the Project, '
+            .'once its campaign has ended successfully. Requires the owner to have a legal name and a tax ID, '
+            .'and organizations also the name and tax ID of their representative.',
+        responses: [
+            '200' => new \ApiPlatform\OpenApi\Model\Response(
+                description: 'Grant resolution',
+                content: new \ArrayObject([
+                    'application/pdf' => ['schema' => ['type' => 'string', 'format' => 'binary']],
+                ]),
+            ),
+            '422' => new \ApiPlatform\OpenApi\Model\Response(description: 'Campaign not ended successfully or beneficiary fiscal data is missing'),
+        ],
+    ),
 )]
 #[API\Patch(
     input: ProjectUpdationDto::class,
