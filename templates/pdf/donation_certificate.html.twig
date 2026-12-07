@@ -1,0 +1,57 @@
+{% extends 'pdf/base.html.twig' %}
+
+{% block title %}Certificado de donación {{ year }} - Goteo.org{% endblock %}
+
+{% block stylesheets %}
+    body { font-size: 9pt; line-height: 1.35; }
+    h1 { font-size: 11pt; text-align: center; margin: 0 0 1.5em; }
+    p { text-align: justify; margin: 0 0 1em; }
+    ul { margin: 0 0 1em; }
+    a { color: #1155cc; font-weight: bold; }
+    .notice { border: 1px solid #000; background: #efefef; padding: 1em 0.5em; margin: 1.5em 0; font-size: 7pt; }
+    .notice p { margin: 0 0 1em; }
+    .signatures { width: 100%; margin-top: 1.5em; }
+    .signatures td { width: 50%; vertical-align: top; }
+{% endblock %}
+
+{% block content %}
+    <h1>CERTIFICADO DE DONACIÓN - GOTEO.ORG</h1>
+
+    <p>La Sra. EVA FRADE BRAVO, mayor de edad, con el DNI número 34760739B, en nombre y representación de FUNDACIÓN PLATONIQ, de acuerdo con sus funciones de secretaria técnica de la Fundación, con NIF G57728172, número de registro en el Registro Estatal de Fundaciones número 1438 y domicilio en la calle Forn de Olivera 22 Planta BJ, Palma, Illes Balears, 07012.</p>
+
+    <p><strong>CERTIFICA</strong></p>
+
+    <p>PRIMERO.- Que FUNDACIÓN PLATONIQ se encuentra incluida en las entidades beneficiarias del mecenazgo previstas en el artículo 16 de la Ley 49/2002, de 23 de diciembre, de régimen fiscal de las entidades sin fines lucrativos y de los incentivos fiscales al mecenazgo.</p>
+
+    <p>SEGUNDO.- Que, según consta en los registros contables y de donaciones de esta Fundación, D./Dña. {{ donor.name }}, con NIF {{ donor.taxId }} y domicilio fiscal en {{ donor.address }}, ha efectuado donaciones a la FUNDACIÓN PLATONIQ durante el ejercicio {{ year }} por un importe total de {{ total }} euros.</p>
+
+    <p>Detalle de donaciones:</p>
+    <ul>
+        {% for donation in donations %}
+            <li>{{ donation.date }} — {{ donation.amount }}</li>
+        {% endfor %}
+    </ul>
+
+    <p>TERCERO.- Que las citadas donaciones tienen carácter puro, simple, irrevocable y no comporta contraprestación alguna de la Fundación.</p>
+
+    <p>CUARTO.- Que el importe donado ha sido destinado al cumplimiento de los fines propios de la Fundación, consistentes en el impulso de proyectos de ámbito social, cultural y democrático mediante iniciativas de financiación colectiva, a través de la plataforma <a href="https://goteo.org">GOTEO.ORG</a>.</p>
+
+    <p>QUINTO.- Que el presente certificado se expide a los efectos previstos en el artículo 24 de la Ley 49/2002 y en el artículo 6 del Real Decreto 1270/2003, como acreditación de la donación realizada.</p>
+
+    <p>SEXTO.- Que los datos fiscales del donante consignados en el presente certificado han sido facilitados por el propio interesado quien responde de su veracidad con fecha {{ issued }}.</p>
+
+    <div class="notice">
+        <p>La Fundación comunica anualmente a las personas donantes la necesidad de completar o verificar sus datos fiscales antes del 15 de enero del ejercicio siguiente, a efectos de su inclusión en la declaración informativa prevista en el artículo 6.2 del Real Decreto 1270/2003 (modelo 182).</p>
+        <p>La declaración informativa correspondiente al ejercicio fue presentada con los datos disponibles en la fecha de su presentación, por lo que la eventual inclusión de la donación en la misma depende de la información facilitada por el donante en dicho momento.</p>
+        <p>La Fundación no puede garantizar la incorporación automática de la donación en los datos fiscales facilitados por la Agencia Estatal de Administración Tributaria cuando no se haya dispuesto de los datos completos del donante en el momento de la presentación de la declaración informativa, sin perjuicio de que el donante pueda, bajo su responsabilidad, hacerla valer en su declaración tributaria conforme a la normativa vigente.</p>
+    </div>
+
+    <p>Y para que conste, se expide el presente certificado en Palma a {{ issued }}.</p>
+
+    <table class="signatures">
+        <tr>
+            <td>Eva Frade Bravo<br><strong>Secretaria técnica</strong></td>
+            <td>Enrique Justiniano Senabre Hidalgo<br><strong>Presidente</strong></td>
+        </tr>
+    </table>
+{% endblock %}

@@ -12,6 +12,7 @@ use App\ApiResource\CategoryApiResource;
 use App\ApiResource\ThemeApiResource;
 use App\ApiResource\TimestampedCreationApiResource;
 use App\ApiResource\TimestampedUpdationApiResource;
+use App\Controller\DonationCertificateController;
 use App\Dto\User\UserSignupDto;
 use App\Dto\User\UserUpdationDto;
 use App\Entity\Territory;
@@ -54,6 +55,37 @@ use Symfony\Component\Validator\Constraints as Assert;
             description: 'User identifier or handle'
         ),
     ]
+)]
+#[API\Get(
+    uriTemplate: '/users/{id}/donation_certificate',
+    controller: DonationCertificateController::class,
+    security: 'is_granted("USER_EDIT", object)',
+    // json formats too, so errors can be negotiated by API clients
+    outputFormats: ['pdf' => ['application/pdf'], 'jsonld' => ['application/ld+json'], 'json' => ['application/json']],
+    cacheHeaders: ['public' => false, 'max_age' => 0],
+    parameters: [
+        'year' => new API\QueryParameter(
+            required: true,
+            schema: ['type' => 'integer'],
+            description: 'A past year. Certificates are not issued for the current or future years.',
+            constraints: [new Assert\Regex('/^\d{4}$/')],
+        ),
+    ],
+    openapi: new \ApiPlatform\OpenApi\Model\Operation(
+        summary: 'Get donation certificate',
+        description: 'Returns a PDF certifying the donations made by the User to the platform foundation during a past year, '
+            .'for tax purposes. Requires the User to have a tax ID, a legal name and an address.',
+        responses: [
+            '200' => new \ApiPlatform\OpenApi\Model\Response(
+                description: 'Donation certificate',
+                content: new \ArrayObject([
+                    'application/pdf' => ['schema' => ['type' => 'string', 'format' => 'binary']],
+                ]),
+            ),
+            '404' => new \ApiPlatform\OpenApi\Model\Response(description: 'User not found or no donations in that year'),
+            '422' => new \ApiPlatform\OpenApi\Model\Response(description: 'Year is not in the past or donor fiscal data is missing'),
+        ],
+    ),
 )]
 #[API\Patch(
     input: UserUpdationDto::class,
